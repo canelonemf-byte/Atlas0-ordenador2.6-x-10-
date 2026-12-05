@@ -1,22 +1,22 @@
 use std::f64::consts::LN_2;
 
-pub const BOLTZMANN_CONSTANT: f64 = 1.380649e-23; / J/K
+pub const BOLTZMANN_CONSTANT: f64 = 1.380649e-23; // J/K
 pub const ROOM_TEMPERATURE_KELVIN: f64 = 300.0;
 
-/ Apply a Toffoli gate on a 3-bit register encoded as (control_a, control_b, target).
+// Apply a Toffoli gate on a 3-bit register encoded as (control_a, control_b, target).
 pub fn toffoli(control_a: bool, control_b: bool, target: bool) -> (bool, bool, bool) {
     let new_target = target ^ (control_a && control_b);
     (control_a, control_b, new_target)
 }
 
-/ A Toffoli gate is self-inverse when the target is toggled conditioned on both controls.
+// A Toffoli gate is self-inverse when the target is toggled conditioned on both controls.
 pub fn toffoli_involution(control_a: bool, control_b: bool, target: bool) -> bool {
     let after = toffoli(control_a, control_b, target);
     let roundtrip = toffoli(after.0, after.1, after.2);
     roundtrip.2 == target
 }
 
-/ Landauer limit at temperature T for a logically irreversible reset of one bit.
+// Landauer limit at temperature T for a logically irreversible reset of one bit.
 pub fn landauer_bound_joules(temp_kelvin: f64) -> f64 {
     if temp_kelvin <= 0.0 {
         panic!("Temperature must be strictly positive.");
@@ -24,12 +24,12 @@ pub fn landauer_bound_joules(temp_kelvin: f64) -> f64 {
     BOLTZMANN_CONSTANT * temp_kelvin * LN_2
 }
 
-/ Alias for clarity in the thermodynamic model.
+// Alias for clarity in the thermodynamic model.
 pub fn landauer_energy_per_bit(temp_kelvin: f64) -> f64 {
     landauer_bound_joules(temp_kelvin)
 }
 
-/ Compact projection used by the Atlas0 reversible logic story.
+// Compact projection used by the Atlas0 reversible logic story.
 pub fn reversible_register_summary() -> (f64, f64, bool) {
     let energy = landauer_bound_joules(ROOM_TEMPERATURE_KELVIN);
     let gate = toffoli(true, true, false);
@@ -67,5 +67,3 @@ mod tests {
         assert!((landauer_energy_per_bit(ROOM_TEMPERATURE_KELVIN) - limit).abs() < 1e-30);
     }
 }
-lean/lean-toolchain
-leanprover/lean4:v4.12.0
